@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>手作摊主订单台账 V2</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --bg:#f7f5f1;
+    --card:#ffffff;
+    --text:#302e2b;
+    --muted:#938d85;
+    --border:#e8e2da;
+    --primary:#795b43;
+    --primary-dark:#604733;
+    --danger:#a6534c;
+    --success:#39734a;
+    --warning:#a46919;
+    --blue:#496ba4;
+}
+
+body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+    min-height:100vh;
+}
+
+button,
+input,
+select,
+textarea{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+.app{
+    width:100%;
+    max-width:760px;
+    margin:auto;
+    padding:20px 14px 70px;
+}
+
+/* 顶部 */
+
+.header{
+    margin-bottom:20px;
+}
+
+.header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.header h1{
+    font-size:25px;
+    line-height:1.25;
+}
+
+.header p{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:5px;
+}
+
+.data-button{
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius:10px;
+    min-height:42px;
+    padding:0 12px;
+    color:#6d665e;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+/* 统计 */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:14px;
+    box-shadow:0 3px 12px rgba(50,40,30,.04);
+}
+
+.stat-title{
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:5px;
+}
+
+.stat-value{
+    font-size:21px;
+    font-weight:700;
+}
+
+.stat-unit{
+    color:var(--muted);
+    font-size:12px;
+    font-weight:400;
+    margin-left:2px;
+}
+
+/* 新增 */
+
+.add-button{
+    width:100%;
+    min-height:50px;
+    border:0;
+    border-radius:13px;
+    background:var(--primary);
+    color:white;
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:14px;
+}
+
+.add-button:hover{
+    background:var(--primary-dark);
+}
+
+/* 搜索 */
+
+.search-box{
+    position:relative;
+    margin-bottom:10px;
+}
+
+.search-icon{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#999;
+    font-size:18px;
+}
+
+.search-input{
+    width:100%;
+    min-height:46px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+    padding:0 14px 0 40px;
+    outline:none;
+}
+
+.search-input:focus{
+    border-color:#a78d76;
+}
+
+/* 筛选 */
+
+.filters{
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    margin-bottom:20px;
+    scrollbar-width:none;
+}
+
+.filters::-webkit-scrollbar{
+    display:none;
+}
+
+.filter-button{
+    flex-shrink:0;
+    min-height:40px;
+    padding:0 13px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    background:#fff;
+    color:#777069;
+    font-size:12px;
+}
+
+.filter-button.active{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+}
+
+/* 列表标题 */
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.section-title h2{
+    font-size:17px;
+}
+
+.order-count{
+    color:var(--muted);
+    font-size:12px;
+}/* 订单 */
+
+.order-list{
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+}
+
+.order-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:15px;
+    box-shadow:0 3px 12px rgba(50,40,30,.04);
+}
+
+.order-card.cancelled{
+    opacity:.68;
+}
+
+.order-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:11px;
+}
+
+.customer-name{
+    font-size:17px;
+    font-weight:700;
+}
+
+.order-id{
+    color:var(--muted);
+    font-size:10px;
+    margin-top:2px;
+}
+
+.status{
+    flex-shrink:0;
+    padding:5px 9px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:600;
+}
+
+.status-payment{
+    background:#fbe9e8;
+    color:#a24f49;
+}
+
+.status-paid{
+    background:#e9f0ff;
+    color:var(--blue);
+}
+
+.status-shipping{
+    background:#fff1dc;
+    color:var(--warning);
+}
+
+.status-shipped{
+    background:#eee9ff;
+    color:#6d57a6;
+}
+
+.status-completed{
+    background:#e7f4ea;
+    color:var(--success);
+}
+
+.status-cancelled{
+    background:#eeeeee;
+    color:#777;
+}
+
+/* 商品 */
+
+.products{
+    border-top:1px solid #f0ece7;
+    border-bottom:1px solid #f0ece7;
+    padding:10px 0;
+    margin-bottom:10px;
+}
+
+.product-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    padding:4px 0;
+}
+
+.product-left{
+    min-width:0;
+}
+
+.product-name{
+    font-weight:600;
+    word-break:break-word;
+}
+
+.product-meta{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:1px;
+}
+
+.product-price{
+    flex-shrink:0;
+    font-weight:600;
+}
+
+/* 金额 */
+
+.money-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+    margin-bottom:10px;
+}
+
+.money-item{
+    background:#faf8f5;
+    border-radius:9px;
+    padding:9px;
+}
+
+.money-label{
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-bottom:2px;
+}
+
+.money-value{
+    font-size:13px;
+    font-weight:700;
+}
+
+.money-value.danger{
+    color:var(--danger);
+}
+
+/* 订单底部 */
+
+.order-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+
+.order-date{
+    color:var(--muted);
+    font-size:11px;
+}
+
+.payment-method{
+    color:#6f665d;
+    font-size:11px;
+}
+
+.order-actions{
+    display:flex;
+    gap:7px;
+}
+
+.action-button{
+    min-height:38px;
+    padding:0 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:#6d665e;
+    font-size:12px;
+}
+
+.delete-button{
+    color:var(--danger);
+}
+
+/* 空状态 */
+
+.empty{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:15px;
+    text-align:center;
+    padding:45px 20px;
+}
+
+.empty-title{
+    font-size:15px;
+    margin-bottom:4px;
+}
+
+.empty-text{
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* 弹窗 */
+
+.modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:rgba(35,31,27,.48);
+    padding:12px;
+    align-items:center;
+    justify-content:center;
+}
+
+.modal-overlay.show{
+    display:flex;
+}
+
+.modal{
+    width:100%;
+    max-width:540px;
+    max-height:94vh;
+    overflow-y:auto;
+    background:#fff;
+    border-radius:20px;
+    padding:20px;
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.modal-title{
+    font-size:20px;
+}
+
+.close-button{
+    width:38px;
+    height:38px;
+    border:0;
+    border-radius:50%;
+    background:#f3f0eb;
+    color:#666;
+    font-size:22px;
+}
+
+/* 表单 */
+
+.form-group{
+    margin-bottom:14px;
+}
+
+.form-label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.form-input,
+.form-select,
+.form-textarea{
+    width:100%;
+    min-height:44px;
+    border:1px solid #dfdad3;
+    border-radius:9px;
+    background:#faf9f7;
+    padding:10px 11px;
+    outline:none;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus{
+    border-color:#a78d76;
+    background:#fff;
+}
+
+.form-textarea{
+    min-height:72px;
+    resize:vertical;
+}
+
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+/* 商品编辑 */
+
+.items-box{
+    background:#faf8f5;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:14px;
+}
+
+.items-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.items-title{
+    font-size:13px;
+    font-weight:700;
+}
+
+.add-item-button{
+    min-height:38px;
+    border:1px solid #d9cbbb;
+    background:#fff;
+    color:var(--primary);
+    border-radius:8px;
+    padding:0 10px;
+    font-size:11px;
+}
+
+.item-editor{
+    background:#fff;
+    border:1px solid #e6e0d8;
+    border-radius:10px;
+    padding:10px;
+    margin-bottom:9px;
+}
+
+.item-editor:last-child{
+    margin-bottom:0;
+}
+
+.item-editor-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+}
+
+.item-number{
+    color:var(--muted);
+    font-size:11px;
+}
+
+.remove-item{
+    border:0;
+    background:transparent;
+    color:var(--danger);
+    font-size:11px;
+    min-height:32px;
+}
+
+.item-fields{
+    display:grid;
+    grid-template-columns:1fr 75px 100px;
+    gap:7px;
+}
+
+.item-total{
+    color:var(--primary);
+    font-size:11px;
+    margin-top:7px;
+    text-align:right;
+}
+
+/* 金额汇总 */
+
+.amount-summary{
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:11px;
+    margin-bottom:14px;
+}
+
+.amount-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    padding:4px 0;
+}
+
+.amount-line.total{
+    border-top:1px solid var(--border);
+    margin-top:5px;
+    padding-top:9px;
+    font-size:15px;
+    font-weight:700;
+}
+
+.amount-line.remaining{
+    color:var(--danger);
+}
+
+/* 弹窗按钮 */
+
+.modal-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-top:18px;
+}
+
+.cancel-button,
+.save-button{
+    min-height:48px;
+    border-radius:10px;
+    font-weight:700;
+}
+
+.cancel-button{
+    border:1px solid #ddd7d0;
+    background:#fff;
+    color:#6f6860;
+}
+
+.save-button{
+    border:0;
+    background:var(--primary);
+    color:#fff;
+}
+
+/* 数据管理 */
+
+.data-actions{
+    display:grid;
+    gap:10px;
+}
+
+.data-action{
+    min-height:46px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#fff;
+    text-align:left;
+    padding:0 13px;
+}
+
+.data-action.danger{
+    color:var(--danger);
+}
+
+/* 确认弹窗 */
+
+.confirm-content{
+    text-align:center;
+    padding:10px 0 5px;
+}
+
+.confirm-icon{
+    font-size:34px;
+    margin-bottom:8px;
+}
+
+.confirm-title{
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:5px;
+}
+
+.confirm-text{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.confirm-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-top:20px;
+}
+
+.confirm-cancel,
+.confirm-danger{
+    min-height:46px;
+    border-radius:10px;
+    font-weight:700;
+}
+
+.confirm-cancel{
+    background:#fff;
+    border:1px solid var(--border);
+}
+
+.confirm-danger{
+    background:var(--danger);
+    color:#fff;
+    border:0;
+}
+
+/* Toast */
+
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:25px;
+    transform:translateX(-50%) translateY(20px);
+    background:#302e2b;
+    color:#fff;
+    padding:9px 15px;
+    border-radius:20px;
+    font-size:12px;
+    opacity:0;
+    pointer-events:none;
+    transition:.2s;
+    z-index:3000;
+    white-space:nowrap;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+}
+
+/* 移动端 */
+
+@media(max-width:480px){
+
+    .app{
+        padding:18px 12px 60px;
+    }
+
+    .header h1{
+        font-size:23px;
+    }
+
+    .modal-overlay{
+        align-items:flex-end;
+        padding:0;
+    }
+
+    .modal{
+        max-height:94vh;
+        border-radius:20px 20px 0 0;
+        padding:18px 15px 25px;
+    }
+
+    .item-fields{
+        grid-template-columns:1fr 65px 85px;
+    }
+
+    .order-footer{
+        align-items:flex-end;
+        flex-wrap:wrap;
+    }
+
+    .order-actions{
+        width:100%;
+    }
+
+    .action-button{
+        flex:1;
+    }
+}
+
+@media(min-width:600px){
+
+    .stats{
+        grid-template-columns:repeat(4,1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+
+    <div class="header-top">
+
+        <div>
+            <h1>手作摊主订单台账</h1>
+            <p>记录订单 · 管理收款 · 看清生意</p>
+        </div>
+
+        <button class="data-button" onclick="openDataModal()">
+            数据管理
+        </button>
+
+    </div>
+</header>
+
+
+<section class="stats">
+
+    <div class="stat-card">
+        <div class="stat-title">今日订单</div>
+        <div class="stat-value">
+            <span id="todayOrders">0</span>
+            <span class="stat-unit">单</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">今日销售额</div>
+        <div class="stat-value" id="todaySales">¥0</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">今日实收</div>
+        <div class="stat-value" id="todayReceived">¥0</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">待收款</div>
+        <div class="stat-value" id="pendingMoney">¥0</div>
+    </div>
+
+</section>
+
+
+<button class="add-button" onclick="openAddModal()">
+    ＋ 新增订单
+</button>
+
+
+<div class="search-box">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+        id="searchInput"
+        class="search-input"
+        placeholder="搜索客户、商品、订单号、备注"
+    >
+
+</div>
+
+
+<div class="filters" id="filters">
+
+    <button class="filter-button active" data-status="全部">
+        全部
+    </button>
+
+    <button class="filter-button" data-status="待付款">
+        待付款
+    </button>
+
+    <button class="filter-button" data-status="已付款">
+        已付款
+    </button>
+
+    <button class="filter-button" data-status="待发货">
+        待发货
+    </button>
+
+    <button class="filter-button" data-status="已发货">
+        已发货
+    </button>
+
+    <button class="filter-button" data-status="已完成">
+        已完成
+    </button>
+
+    <button class="filter-button" data-status="已取消">
+        已取消
+    </button>
+
+</div>
+
+
+<section>
+
+    <div class="section-title">
+
+        <h2>订单列表</h2>
+
+        <span class="order-count" id="orderCount">
+            0 笔
+        </span>
+
+    </div>
+
+    <div class="order-list" id="orderList"></div>
+
+</section>
+
+</div>
+
+
+<!-- 新增订单弹窗 -->
+
+<div class="modal-overlay" id="orderModal">
+
+<div class="modal">
+
+    <div class="modal-header">
+
+        <h2 class="modal-title" id="modalTitle">
+            新增订单
+        </h2>
+
+        <button
+            class="close-button"
+            onclick="closeOrderModal()"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <form id="orderForm">
+
+        <div class="form-group">
+
+            <label class="form-label">
+                客户昵称 *
+            </label>
+
+            <input
+                class="form-input"
+                id="customer"
+                placeholder="例如：小红"
+                required
+            >
+
+        </div>
+
+
+        <div class="items-box">
+
+            <div class="items-header">
+
+                <div class="items-title">
+                    商品明细
+                </div>
+
+                <button
+                    type="button"
+                    class="add-item-button"
+                    onclick="addItem()"
+                >
+                    ＋ 添加商品
+                </button>
+
+            </div>
+
+            <div id="itemsContainer"></div>
+
+        </div>
+
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    优惠
+                </label>
+
+                <input
+                    class="form-input"
+                    id="discount"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    运费
+                </label>
+
+                <input
+                    class="form-input"
+                    id="shippingFee"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="amount-summary">
+
+            <div class="amount-line">
+
+                <span>商品合计</span>
+
+                <span id="itemsTotal">
+                    ¥0.00
+                </span>
+
+            </div>
+
+            <div class="amount-line">
+
+                <span>优惠</span>
+
+                <span id="discountText">
+                    -¥0.00
+                </span>
+
+            </div>
+
+            <div class="amount-line">
+
+                <span>运费</span>
+
+                <span id="shippingText">
+                    +¥0.00
+                </span>
+
+            </div>
+
+            <div class="amount-line total">
+
+                <span>订单总额</span>
+
+                <span id="orderTotal">
+                    ¥0.00
+                </span>
+
+            </div>
+
+            <div class="amount-line">
+
+                <span>待收款</span>
+
+                <span id="remainingPreview">
+                    ¥0.00
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    已收款
+                </label>
+
+                <input
+                    class="form-input"
+                    id="paid"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    收款方式
+                </label>
+
+                <select
+                    class="form-select"
+                    id="paymentMethod"
+                >
+
+                    <option value="未收款">
+                        未收款
+                    </option>
+
+                    <option value="微信">
+                        微信
+                    </option>
+
+                    <option value="支付宝">
+                        支付宝
+                    </option>
+
+                    <option value="现金">
+                        现金
+                    </option>
+
+                    <option value="其他">
+                        其他
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label class="form-label">
+                订单状态
+            </label>
+
+            <select
+                class="form-select"
+                id="status"
+            >
+
+                <option value="待付款">
+                    待付款
+                </option>
+
+                <option value="已付款">
+                    已付款
+                </option>
+
+                <option value="待发货">
+                    待发货
+                </option>
+
+                <option value="已发货">
+                    已发货
+                </option>
+
+                <option value="已完成">
+                    已完成
+                </option>
+
+                <option value="已取消">
+                    已取消
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label class="form-label">
+                下单日期 *
+            </label>
+
+            <input
+                class="form-input"
+                id="orderDate"
+                type="date"
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label class="form-label">
+                备注
+            </label>
+
+            <textarea
+                class="form-textarea"
+                id="note"
+                placeholder="例如：周五取货、需要礼盒包装……"
+            ></textarea>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                class="cancel-button"
+                onclick="closeOrderModal()"
+            >
+                取消
+            </button>
+
+            <button
+                type="submit"
+                class="save-button"
+            >
+                保存订单
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+</div>
+
+
+<!-- 数据管理 -->
+
+<div class="modal-overlay" id="dataModal">
+
+<div class="modal">
+
+    <div class="modal-header">
+
+        <h2 class="modal-title">
+            数据管理
+        </h2>
+
+        <button
+            class="close-button"
+            onclick="closeDataModal()"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div class="data-actions">
+
+        <button
+            class="data-action"
+            onclick="exportCSV()"
+        >
+            📤 导出订单 CSV
+        </button>
+
+        <button
+            class="data-action"
+            onclick="document.getElementById('importFile').click()"
+        >
+            📥 导入订单 CSV
+        </button>
+
+        <input
+            type="file"
+            id="importFile"
+            accept=".csv"
+            style="display:none"
+            onchange="importCSV(event)"
+        >
+
+        <button
+            class="data-action danger"
+            onclick="confirmClearAll()"
+        >
+            🗑 清空所有订单
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- 删除确认 -->
+
+<div class="modal-overlay" id="confirmModal">
+
+<div class="modal">
+
+    <div class="confirm-content">
+
+        <div class="confirm-icon">
+            ⚠
+        </div>
+
+        <div class="confirm-title" id="confirmTitle">
+            确定删除吗？
+        </div>
+
+        <div class="confirm-text" id="confirmText">
+            删除后无法恢复，请确认操作。
+        </div>
+
+    </div>
+
+    <div class="confirm-actions">
+
+        <button
+            class="confirm-cancel"
+            onclick="closeConfirm()"
+        >
+            取消
+        </button>
+
+        <button
+            class="confirm-danger"
+            id="confirmDanger"
+        >
+            确定删除
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+const STORAGE_KEY = "handmade_order_book_v2";
+
+let orders =
+    JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+let editingId = null;
+
+let currentFilter = "全部";
+
+let confirmAction = null;
+
+
+/* 工具 */
+
+function today(){
+
+    const d = new Date();
+
+    return d.getFullYear()
+        + "-"
+        + String(d.getMonth()+1).padStart(2,"0")
+        + "-"
+        + String(d.getDate()).padStart(2,"0");
+
+}
+
+
+function money(value){
+
+    return "¥" + Number(value || 0).toFixed(2);
+
+}
+
+
+function save(){
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(orders)
+    );
+
+}
+
+
+function escapeHTML(value){
+
+    return String(value ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+function toast(message){
+
+    const el =
+        document.getElementById("toast");
+
+    el.textContent = message;
+
+    el.classList.add("show");
+
+    setTimeout(()=>{
+        el.classList.remove("show");
+    },1800);
+
+}
+
+
+/* 订单号 */
+function createOrderId(){
+
+    const d = new Date();
+
+    const date =
+        d.getFullYear()
+        + String(d.getMonth()+1).padStart(2,"0")
+        + String(d.getDate()).padStart(2,"0");
+
+    const count =
+        orders.filter(o=>o.id.startsWith(date)).length + 1;
+
+    return date + "-" + String(count).padStart(3,"0");
+
+}
+
+
+/* 商品 */
+
+function addItem(data=null){
+
+    const container =
+        document.getElementById("itemsContainer");
+
+    const index =
+        container.children.length;
+
+    const item =
+        document.createElement("div");
+
+    item.className = "item-editor";
+
+    item.innerHTML = `
+
+        <div class="item-editor-top">
+
+            <span class="item-number">
+                商品 ${index + 1}
+            </span>
+
+            <button
+                type="button"
+                class="remove-item"
+                onclick="removeItem(this)"
+            >
+                删除
+            </button>
+
+        </div>
+
+        <div class="item-fields">
+
+            <input
+                class="form-input item-name"
+                placeholder="商品名称"
+                value="${escapeHTML(data?.name || "")}"
+            >
+
+            <input
+                class="form-input item-qty"
+                type="number"
+                min="1"
+                value="${data?.quantity || 1}"
+            >
+
+            <input
+                class="form-input item-price"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="单价"
+                value="${data?.price ?? ""}"
+            >
+
+        </div>
+
+        <div class="item-total">
+            小计：¥0.00
+        </div>
+
+    `;
+
+    container.appendChild(item);
+
+    item.querySelectorAll("input")
+        .forEach(input=>{
+            input.addEventListener(
+                "input",
+                updateAmount
+            );
+        });
+
+    updateAmount();
+
+}
+
+
+function removeItem(button){
+
+    const container =
+        document.getElementById("itemsContainer");
+
+    if(container.children.length <= 1){
+
+        toast("至少保留一个商品");
+
+        return;
+
+    }
+
+    button.closest(".item-editor").remove();
+
+    refreshItemNumbers();
+
+    updateAmount();
+
+}
+
+
+function refreshItemNumbers(){
+
+    document
+        .querySelectorAll(".item-editor")
+        .forEach((item,index)=>{
+
+            item.querySelector(".item-number")
+                .textContent =
+                "商品 " + (index+1);
+
+        });
+
+}
+
+
+/* 金额 */
+
+function getFormItems(){
+
+    return [...document.querySelectorAll(".item-editor")]
+        .map(item=>{
+
+            const name =
+                item.querySelector(".item-name")
+                    .value.trim();
+
+            const quantity =
+                Number(
+                    item.querySelector(".item-qty").value
+                ) || 0;
+
+            const price =
+                Number(
+                    item.querySelector(".item-price").value
+                ) || 0;
+
+            return {
+                name,
+                quantity,
+                price,
+                subtotal:quantity * price
+            };
+
+        });
+
+}
+
+
+function updateAmount(){
+
+    const items =
+        getFormItems();
+
+    const itemsTotal =
+        items.reduce(
+            (sum,item)=>sum+item.subtotal,
+            0
+        );
+
+    const discount =
+        Number(
+            document.getElementById("discount").value
+        ) || 0;
+
+    const shipping =
+        Number(
+            document.getElementById("shippingFee").value
+        ) || 0;
+
+    const paid =
+        Number(
+            document.getElementById("paid").value
+        ) || 0;
+
+    const total =
+        Math.max(
+            itemsTotal - discount + shipping,
+            0
+        );
+
+    const remaining =
+        Math.max(
+            total - paid,
+            0
+        );
+
+
+    document.getElementById("itemsTotal")
+        .textContent = money(itemsTotal);
+
+    document.getElementById("discountText")
+        .textContent = "-" + money(discount);
+
+    document.getElementById("shippingText")
+        .textContent = "+" + money(shipping);
+
+    document.getElementById("orderTotal")
+        .textContent = money(total);
+
+    document.getElementById("remainingPreview")
+        .textContent = money(remaining);
+
+
+    document
+        .querySelectorAll(".item-editor")
+        .forEach((item,index)=>{
+
+            const data = items[index];
+
+            item.querySelector(".item-total")
+                .textContent =
+                "小计：" + money(data.subtotal);
+
+        });
+
+}
+
+
+/* 打开新增 */
+
+function openAddModal(){
+
+    editingId = null;
+
+    document.getElementById("modalTitle")
+        .textContent = "新增订单";
+
+    document.getElementById("orderForm").reset();
+
+    document.getElementById("orderDate")
+        .value = today();
+
+    document.getElementById("paid")
+        .value = 0;
+
+    document.getElementById("discount")
+        .value = 0;
+
+    document.getElementById("shippingFee")
+        .value = 0;
+
+    document.getElementById("itemsContainer")
+        .innerHTML = "";
+
+    addItem();
+
+    document.getElementById("orderModal")
+        .classList.add("show");
+
+}
+
+
+/* 编辑 */
+
+function editOrder(id){
+
+    const order =
+        orders.find(o=>o.id===id);
+
+    if(!order) return;
+
+    editingId = id;
+
+    document.getElementById("modalTitle")
+        .textContent = "编辑订单";
+
+    document.getElementById("customer")
+        .value = order.customer;
+
+    document.getElementById("discount")
+        .value = order.discount;
+
+    document.getElementById("shippingFee")
+        .value = order.shippingFee;
+
+    document.getElementById("paid")
+        .value = order.paid;
+
+    document.getElementById("paymentMethod")
+        .value = order.paymentMethod;
+
+    document.getElementById("status")
+        .value = order.status;
+
+    document.getElementById("orderDate")
+        .value = order.date;
+
+    document.getElementById("note")
+        .value = order.note || "";
+
+    document.getElementById("itemsContainer")
+        .innerHTML = "";
+
+    order.items.forEach(item=>{
+        addItem(item);
+    });
+
+    updateAmount();
+
+    document.getElementById("orderModal")
+        .classList.add("show");
+
+}
+
+
+/* 保存订单 */
+
+document
+    .getElementById("orderForm")
+    .addEventListener("submit",function(e){
+
+        e.preventDefault();
+
+        const customer =
+            document.getElementById("customer")
+                .value.trim();
+
+        const items =
+            getFormItems();
+
+        const discount =
+            Number(
+                document.getElementById("discount").value
+            ) || 0;
+
+        const shippingFee =
+            Number(
+                document.getElementById("shippingFee").value
+            ) || 0;
+
+        const paid =
+            Number(
+                document.getElementById("paid").value
+            ) || 0;
+
+        const paymentMethod =
+            document.getElementById("paymentMethod")
+                .value;
+
+        let status =
+            document.getElementById("status")
+                .value;
+
+        const date =
+            document.getElementById("orderDate")
+                .value;
+
+        const note =
+            document.getElementById("note")
+                .value.trim();
+
+
+        if(!customer){
+
+            toast("请填写客户昵称");
+
+            return;
+
+        }
+
+
+        if(!items.length){
+
+            toast("请至少添加一个商品");
+
+            return;
+
+        }
+
+
+        if(items.some(
+            item=>!item.name ||
+            item.quantity<=0 ||
+            item.price<0
+        )){
+
+            toast("请完整填写商品信息");
+
+            return;
+
+        }
+
+
+        const itemsTotal =
+            items.reduce(
+                (sum,item)=>sum+item.subtotal,
+                0
+            );
+
+
+        const total =
+            Math.max(
+                itemsTotal -
+                discount +
+                shippingFee,
+                0
+            );
+
+
+        if(paid > total){
+
+            toast("已收款不能超过订单总额");
+
+            return;
+
+        }
+
+
+        const remaining =
+            Math.max(
+                total-paid,
+                0
+            );
+
+
+        /*
+         * 自动判断付款状态
+         */
+
+        let paymentStatus = "未付款";
+
+        if(paid > 0 && remaining > 0){
+
+            paymentStatus = "部分付款";
+
+        }
+
+        if(remaining === 0 && total > 0){
+
+            paymentStatus = "已付款";
+
+        }
+
+
+        /*
+         * 如果已经全部付款，
+         * 用户原本选择“待付款”，
+         * 自动调整为已付款
+         */
+
+        if(
+            paymentStatus === "已付款" &&
+            status === "待付款"
+        ){
+
+            status = "已付款";
+
+        }
+
+
+        const data = {
+
+            id:
+                editingId ||
+                createOrderId(),
+
+            customer,
+
+            items,
+
+            itemsTotal,
+
+            discount,
+
+            shippingFee,
+
+            total,
+
+            paid,
+
+            remaining,
+
+            paymentMethod:
+                paid > 0
+                ? paymentMethod
+                : "未收款",
+
+            paymentStatus,
+
+            status,
+
+            date,
+
+            note,
+
+            updatedAt:
+                Date.now()
+
+        };
+
+
+        if(editingId){
+
+            const index =
+                orders.findIndex(
+                    o=>o.id===editingId
+                );
+
+            if(index !== -1){
+
+                orders[index] = data;
+
+            }
+
+            toast("订单已更新");
+
+        }else{
+
+            orders.unshift(data);
+
+            toast("订单已保存");
+
+        }
+
+
+        save();
+
+        renderOrders();
+
+        updateStats();
+
+        closeOrderModal();
+
+    });
+
+
+/* 关闭 */
+
+function closeOrderModal(){
+
+    document.getElementById("orderModal")
+        .classList.remove("show");
+
+    editingId = null;
+
+}
+
+
+/* 状态 */
+
+function statusClass(status){
+
+    const map = {
+
+        "待付款":"status-payment",
+
+        "已付款":"status-paid",
+
+        "待发货":"status-shipping",
+
+        "已发货":"status-shipped",
+
+        "已完成":"status-completed",
+
+        "已取消":"status-cancelled"
+
+    };
+
+    return map[status] || "";
+
+}
+
+
+/* 渲染 */
+
+function renderOrders(){
+
+    const keyword =
+        document.getElementById("searchInput")
+            .value
+            .trim()
+            .toLowerCase();
+
+
+    const filtered =
+        orders.filter(order=>{
+
+            const searchText =
+                [
+                    order.id,
+                    order.customer,
+                    order.note,
+                    ...order.items.map(i=>i.name)
+                ]
+                .join(" ")
+                .toLowerCase();
+
+
+            const matchesSearch =
+                searchText.includes(keyword);
+
+
+            const matchesFilter =
+                currentFilter === "全部"
+                ||
+                order.status === currentFilter;
+
+
+            return (
+                matchesSearch &&
+                matchesFilter
+            );
+
+        });
+
+
+    const list =
+        document.getElementById("orderList");
+
+    list.innerHTML = "";
+
+
+    document.getElementById("orderCount")
+        .textContent =
+        filtered.length + " 笔";
+
+
+    if(!filtered.length){
+
+        list.innerHTML = `
+
+            <div class="empty">
+
+                <div class="empty-title">
+                    暂无订单
+                </div>
+
+                <div class="empty-text">
+                    点击“新增订单”开始记录你的第一笔生意
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    filtered.forEach(order=>{
+
+        const card =
+            document.createElement("article");
+
+        card.className =
+            "order-card"
+            +
+            (
+                order.status === "已取消"
+                ? " cancelled"
+                : ""
+            );
+
+
+        const productsHTML =
+            order.items.map(item=>`
+
+                <div class="product-row">
+
+                    <div class="product-left">
+
+                        <div class="product-name">
+                            ${escapeHTML(item.name)}
+                            × ${item.quantity}
+                        </div>
+
+                        <div class="product-meta">
+                            ${money(item.price)} / 个
+                        </div>
+
+                    </div>
+
+                    <div class="product-price">
+                        ${money(item.subtotal)}
+                    </div>
+
+                </div>
+
+            `).join("");
+
+
+        card.innerHTML = `
+
+            <div class="order-top">
+
+                <div>
+
+                    <div class="customer-name">
+                        ${escapeHTML(order.customer)}
+                    </div>
+
+                    <div class="order-id">
+                        ${escapeHTML(order.id)}
+                    </div>
+
+                </div>
+
+                <span class="status ${statusClass(order.status)}">
+                    ${escapeHTML(order.status)}
+                </span>
+
+            </div>
+
+
+            <div class="products">
+                ${productsHTML}
+            </div>
+
+
+            <div class="money-grid">
+
+                <div class="money-item">
+
+                    <span class="money-label">
+                        订单金额
+                    </span>
+
+                    <span class="money-value">
+                        ${money(order.total)}
+                    </span>
+
+                </div>
+
+                <div class="money-item">
+
+                    <span class="money-label">
+                        已收款
+                    </span>
+
+                    <span class="money-value">
+                        ${money(order.paid)}
+                    </span>
+
+                </div>
+
+                <div class="money-item">
+
+                    <span class="money-label">
+                        待收款
+                    </span>
+
+                    <span class="money-value danger">
+                        ${money(order.remaining)}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="order-footer">
+
+                <div>
+
+                    <div class="order-date">
+                        ${escapeHTML(order.date)}
+                    </div>
+
+                    <div class="payment-method">
+                        ${escapeHTML(order.paymentStatus)}
+                        ·
+                        ${escapeHTML(order.paymentMethod)}
+                    </div>
+
+                </div>
+
+
+                <div class="order-actions">
+
+                    <button
+                        class="action-button"
+                        onclick="editOrder('${order.id}')"
+                    >
+                        编辑
+                    </button>
+
+                    <button
+                        class="action-button delete-button"
+                        onclick="deleteOrder('${order.id}')"
+                    >
+                        删除
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        list.appendChild(card);
+
+    });
+
+}
+
+
+/* 统计 */
+
+function updateStats(){
+
+    const todayDate = today();
+
+
+    const validOrders =
+        orders.filter(
+            o=>o.status !== "已取消"
+        );
+
+
+    const todayOrders =
+        validOrders.filter(
+            o=>o.date === todayDate
+        );
+
+
+    const todaySales =
+        todayOrders.reduce(
+            (sum,o)=>sum+o.total,
+            0
+        );
+
+
+    const todayReceived =
+        todayOrders.reduce(
+            (sum,o)=>sum+o.paid,
+            0
+        );
+
+
+    const pending =
+        validOrders.reduce(
+            (sum,o)=>sum+o.remaining,
+            0
+        );
+
+
+    document.getElementById("todayOrders")
+        .textContent =
+        todayOrders.length;
+
+
+    document.getElementById("todaySales")
+        .textContent =
+        money(todaySales);
+
+
+    document.getElementById("todayReceived")
+        .textContent =
+        money(todayReceived);
+
+
+    document.getElementById("pendingMoney")
+        .textContent =
+        money(pending);
+
+}
+
+
+/* 删除 */
+
+function deleteOrder(id){
+
+    const order =
+        orders.find(o=>o.id===id);
+
+    if(!order) return;
+
+
+    document.getElementById("confirmTitle")
+        .textContent =
+        "确定删除这笔订单吗？";
+
+
+    document.getElementById("confirmText")
+        .textContent =
+        `${order.customer} · ${money(order.total)}。删除后无法恢复。`;
+
+
+    confirmAction = function(){
+
+        orders =
+            orders.filter(o=>o.id!==id);
+
+        save();
+
+        renderOrders();
+
+        updateStats();
+
+        closeConfirm();
+
+        toast("订单已删除");
+
+    };
+
+
+    document.getElementById("confirmDanger")
+        .textContent =
+        "删除订单";
+
+
+    document.getElementById("confirmModal")
+        .classList.add("show");
+
+}
+
+
+/* 确认清空 */
+
+function confirmClearAll(){
+
+    if(!orders.length){
+
+        toast("当前没有订单");
+
+        return;
+
+    }
+
+
+    document.getElementById("confirmTitle")
+        .textContent =
+        "确定清空全部订单吗？";
+
+
+    document.getElementById("confirmText")
+        .textContent =
+        `当前共有 ${orders.length} 笔订单。此操作无法恢复，请先导出备份。`;
+
+
+    confirmAction = function(){
+
+        orders = [];
+
+        save();
+
+        renderOrders();
+
+        updateStats();
+
+        closeConfirm();
+
+        closeDataModal();
+
+        toast("所有订单已清空");
+
+    };
+
+
+    document.getElementById("confirmDanger")
+        .textContent =
+        "全部清空";
+
+
+    document.getElementById("confirmModal")
+        .classList.add("show");
+
+}
+
+
+function closeConfirm(){
+
+    document.getElementById("confirmModal")
+        .classList.remove("show");
+
+    confirmAction = null;
+
+}
+
+
+document
+    .getElementById("confirmDanger")
+    .addEventListener(
+        "click",
+        function(){
+
+            if(confirmAction){
+
+                confirmAction();
+
+            }
+
+        }
+    );
+
+
+/* 搜索 */
+
+document
+    .getElementById("searchInput")
+    .addEventListener(
+        "input",
+        renderOrders
+    );
+
+
+/* 筛选 */
+
+document
+    .getElementById("filters")
+    .addEventListener(
+        "click",
+        function(e){
+
+            const button =
+                e.target.closest(
+                    ".filter-button"
+                );
+
+            if(!button) return;
+
+
+            currentFilter =
+                button.dataset.status;
+
+
+            document
+                .querySelectorAll(
+                    ".filter-button"
+                )
+                .forEach(btn=>{
+                    btn.classList.remove("active");
+                });
+
+
+            button.classList.add("active");
+
+            renderOrders();
+
+        }
+    );
+
+
+/* 输入金额实时计算 */
+
+[
+    "discount",
+    "shippingFee",
+    "paid"
+].forEach(id=>{
+
+    document
+        .getElementById(id)
+        .addEventListener(
+            "input",
+            updateAmount
+        );
+
+});
+
+
+/* 数据管理 */
+
+function openDataModal(){
+
+    document
+        .getElementById("dataModal")
+        .classList.add("show");
+
+}
+
+
+function closeDataModal(){
+
+    document
+        .getElementById("dataModal")
+        .classList.remove("show");
+
+}
+
+
+/* CSV 导出 */
+
+function csvEscape(value){
+
+    const text =
+        String(value ?? "");
+
+    return `"${text.replace(/"/g,'""')}"`;
+
+}
+
+
+function exportCSV(){
+
+    if(!orders.length){
+
+        toast("没有订单可以导出");
+
+        return;
+
+    }
+
+
+    const headers = [
+
+        "订单编号",
+        "客户昵称",
+        "商品明细",
+        "商品合计",
+        "优惠",
+        "运费",
+        "订单总额",
+        "已收款",
+        "待收款",
+        "付款状态",
+        "收款方式",
+        "订单状态",
+        "下单日期",
+        "备注"
+
+    ];
+
+
+    const rows =
+        orders.map(order=>{
+
+            const products =
+                order.items
+                    .map(item=>
+                        `${item.name} × ${item.quantity} @ ${item.price}`
+                    )
+                    .join("；");
+
+
+            return [
+
+                order.id,
+
+                order.customer,
+
+                products,
+
+                order.itemsTotal,
+
+                order.discount,
+
+                order.shippingFee,
+
+                order.total,
+
+                order.paid,
+
+                order.remaining,
+
+                order.paymentStatus,
+
+                order.paymentMethod,
+
+                order.status,
+
+                order.date,
+
+                order.note
+
+            ];
+
+        });
+
+
+    const csv =
+
+        "\uFEFF" +
+
+        headers.map(csvEscape).join(",")
+        +
+        "\n"
+        +
+        rows.map(
+            row=>row.map(csvEscape).join(",")
+        ).join("\n");
+
+
+    const blob =
+        new Blob(
+            [csv],
+            {
+                type:"text/csv;charset=utf-8;"
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+        "手作摊主订单台账.csv";
+
+    a.click();
+
+
+    URL.revokeObjectURL(url);
+
+    toast("订单已导出");
+
+}
+
+
+/* CSV 导入 */
+
+function parseCSVLine(line){
+
+    const result = [];
+
+    let current = "";
+
+    let insideQuotes = false;
+
+
+    for(let i=0;i<line.length;i++){
+
+        const char = line[i];
+
+        if(char === '"'){
+
+            if(
+                insideQuotes &&
+                line[i+1] === '"'
+            ){
+
+                current += '"';
+
+                i++;
+
+            }else{
+
+                insideQuotes =
+                    !insideQuotes;
+
+            }
+
+        }else if(
+            char === "," &&
+            !insideQuotes
+        ){
+
+            result.push(current);
+
+            current = "";
+
+        }else{
+
+            current += char;
+
+        }
+
+    }
+
+
+    result.push(current);
+
+    return result;
+
+}
+
+
+function importCSV(event){
+
+    const file =
+        event.target.files[0];
+
+    if(!file) return;
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+        function(){
+
+            try{
+
+                const text =
+                    reader.result
+                    .replace(/^\uFEFF/,"");
+
+
+                const lines =
+                    text
+                        .split(/\r?\n/)
+                        .filter(line=>line.trim());
+
+
+                if(lines.length < 2){
+
+                    toast("CSV文件没有订单");
+
+                    return;
+
+                }
+
+
+                const headers =
+                    parseCSVLine(lines[0]);
+
+
+                const indexOf =
+                    name=>headers.indexOf(name);
+
+
+                const imported = [];
+
+
+                for(let i=1;i<lines.length;i++){
+
+                    const row =
+                        parseCSVLine(lines[i]);
+
+
+                    const id =
+                        row[indexOf("订单编号")];
+
+                    const customer =
+                        row[indexOf("客户昵称")];
+
+                    if(!id || !customer) continue;
+
+
+                    const productsText =
+                        row[indexOf("商品明细")] || "";
+
+
+                    const items =
+                        productsText
+                            .split("；")
+                            .map(text=>{
+
+                                const match =
+                                    text.match(
+                                        /^(.*?) × (\d+) @ ([\d.]+)$/
+                                    );
+
+
+                                if(!match){
+
+                                    return null;
+
+                                }
+
+
+                                const name =
+                                    match[1];
+
+                                const quantity =
+                                    Number(match[2]);
+
+                                const price =
+                                    Number(match[3]);
+
+
+                                return {
+
+                                    name,
+
+                                    quantity,
+
+                                    price,
+
+                                    subtotal:
+                                        quantity * price
+
+                                };
+
+                            })
+                            .filter(Boolean);
+
+
+                    imported.push({
+
+                        id,
+
+                        customer,
+
+                        items,
+
+                        itemsTotal:
+                            Number(
+                                row[indexOf("商品合计")]
+                            ) || 0,
+
+                        discount:
+                            Number(
+                                row[indexOf("优惠")]
+                            ) || 0,
+
+                        shippingFee:
+                            Number(
+                                row[indexOf("运费")]
+                            ) || 0,
+
+                        total:
+                            Number(
+                                row[indexOf("订单总额")]
+                            ) || 0,
+
+                        paid:
+                            Number(
+                                row[indexOf("已收款")]
+                            ) || 0,
+
+                        remaining:
+                            Number(
+                                row[indexOf("待收款")]
+                            ) || 0,
+
+                        paymentStatus:
+                            row[indexOf("付款状态")] ||
+                            "未付款",
+
+                        paymentMethod:
+                            row[indexOf("收款方式")] ||
+                            "未收款",
+
+                        status:
+                            row[indexOf("订单状态")] ||
+                            "待付款",
+
+                        date:
+                            row[indexOf("下单日期")] ||
+                            today(),
+
+                        note:
+                            row[indexOf("备注")] ||
+                            "",
+
+                        updatedAt:
+                            Date.now()
+
+                    });
+
+                }
+
+
+                if(!imported.length){
+
+                    toast("没有识别到有效订单");
+
+                    return;
+
+                }
+
+
+                orders =
+                    imported.concat(orders);
+
+
+                /*
+                 * 去重
+                 */
+
+                const map =
+                    new Map();
+
+                orders.forEach(order=>{
+                    map.set(order.id,order);
+                });
+
+                orders =
+                    [...map.values()];
+
+
+                save();
+
+                renderOrders();
+
+                updateStats();
+
+                closeDataModal();
+
+                toast(
+                    `成功导入 ${imported.length} 笔订单`
+                );
+
+
+            }catch(error){
+
+                console.error(error);
+
+                toast("导入失败，请检查CSV文件");
+
+            }
+
+
+            event.target.value = "";
+
+        };
+
+
+    reader.readAsText(
+        file,
+        "UTF-8"
+    );
+
+}
+
+
+/* 初始化 */
+
+renderOrders();
+
+updateStats();
+
+</script>
+
+</body>
+</html>
